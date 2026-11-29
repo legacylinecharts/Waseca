@@ -3,12 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Legacy Line Charts v63.9</title>
+    <title>Legacy Line Charts v64.1</title>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@7.23.10/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+    <!-- v64.1: html2pdf.js removed with the Save PDF button. The button's output didn't match the
+         Print PDF layout (captured live DOM CSS, not print styles — 3 pages instead of 2, included
+         no-print controls, long names cut off). Revisit if we commit to a print-styled clone capture. -->
+
     <style>
       @font-face {
         font-family: 'JerseyM54';
@@ -508,9 +512,13 @@
           return rows;
         };
 
-        // Convert sheet rows (School, Mascot, Primary Color, Secondary Color, Logo URL) into the
-        // same shape as the baked-in MSHSL_TEAMS object: { 'name nickname': { name, nickname, logo, primaryColor, secondaryColor } }.
+        // Convert sheet rows (School, Mascot, Primary Color, Secondary Color, Logo URL, Arena) into the
+        // same shape as the baked-in MSHSL_TEAMS object: { 'name nickname': { name, nickname, logo, primaryColor, secondaryColor, arena } }.
         // Skips the header row and any blank rows. Trims every cell. Returns {} on obviously broken input.
+        //
+        // v64.0: column F ('Arena') added. Used as a fallback tier in getAutoVenue when the home team
+        // of a card can't be found via a paste. Empty cells are stored as '' and treated as "not known"
+        // by the venue resolver. Format expected: "Arena Name, City" to match myTeamSetup.arena convention.
         const csvToTeamsDb = (csvText) => {
           const rows = parseCsv(csvText);
           if (rows.length < 2) return {};
@@ -523,8 +531,9 @@
             const primary = (row[2] || '').trim() || '#000000';
             const secondary = (row[3] || '').trim() || '#000000';
             const logo = (row[4] || '').trim();
+            const arena = (row[5] || '').trim();  // v64.0: column F
             const key = `${school} ${mascot}`.trim().toLowerCase();
-            result[key] = { name: school, nickname: mascot, logo, primaryColor: primary, secondaryColor: secondary };
+            result[key] = { name: school, nickname: mascot, logo, primaryColor: primary, secondaryColor: secondary, arena };
           }
           return result;
         };
@@ -709,6 +718,31 @@
         // Get sorted list of teams for dropdown
         const getTeamList = () => {
           return Object.values(MSHSL_TEAMS).sort((a, b) => a.name.localeCompare(b.name));
+        };
+
+        // v64.0: module-scope VenueField. Previously defined inside HockeyLinesChart, which gave it
+        // a NEW component identity on every parent re-render — React responded by destroying and
+        // rebuilding the <input>, which blew away focus on every keystroke (the "re-click per letter
+        // + spacebar scrolls page" bug). Hoisted here so React sees it as the same component and
+        // just updates the input's value in place. State hooks pass through as props.
+        const VenueField = ({ overrideKey, autoFill, style, venueOverrides, setVenueOverrides }) => {
+          const override = venueOverrides[overrideKey] || '';
+          const printed  = override || autoFill || '';
+          const baseStyle = { fontStyle: 'italic', padding: 0, outline: 'none', ...style };
+          return (
+            <>
+              <input
+                type="text"
+                className="no-print w-full border-0 bg-transparent text-center placeholder-print-hide"
+                style={baseStyle}
+                value={override}
+                placeholder={autoFill || 'Enter venue'}
+                onChange={(e) => setVenueOverrides(prev => ({ ...prev, [overrideKey]: e.target.value }))}
+                title={override ? 'Coach override — clear the field to show the auto-filled arena again.' : 'Click and type to override the auto-filled arena.'}
+              />
+              {printed && <div className="print-only" style={baseStyle}>{printed}</div>}
+            </>
+          );
         };
         // ============================================================
 
@@ -983,6 +1017,19 @@
             };
           });
 
+          // v64.1: per-slot "unsynced local" markers. True means this slot's local image is too big
+          // for the Google Sheet even after the full compression ladder — kept in localStorage only,
+          // and hydration must skip it so a later reload doesn't lose the local copy to a stale sheet
+          // value. Persisted to localStorage so the marker survives reloads. Cleared on successful
+          // sync and on × (explicit clear).
+          const [unsyncedDiagramSlots, setUnsyncedDiagramSlots] = useState(() => {
+            try {
+              const saved = localStorage.getItem('hockey-scout-unsynced-diagrams');
+              if (saved) return JSON.parse(saved);
+            } catch {}
+            return { image1: false, image2: false, image3: false, image4: false };
+          });
+
           const [showSetup, setShowSetup] = useState(false);
           const [showCareerStats, setShowCareerStats] = useState(false);
           const [showPronunciations, setShowPronunciations] = useState(false);
@@ -1075,6 +1122,7 @@
           const [showShareModal, setShowShareModal] = useState(false);
           const [shareImageData, setShareImageData] = useState(null);
           const [shareGenerating, setShareGenerating] = useState(false);
+          // v64.1: Save PDF button removed (see <script> block near top for rationale)
           // v61: inline Share Social banner — replaces jarring alert() calls that fired after window.open
           const [shareBanner, setShareBanner] = useState(null); // { kind: 'ok'|'warn', text: string } | null
           // v61.3: capability flag for the mobile Web Share API path. Only true on devices whose browser
@@ -1358,6 +1406,12 @@
             }
           }, [diagramImages]);
 
+          // v64.1: persist unsynced-diagram markers so they survive reloads (the whole point of the
+          // feature is that a locally-held image with no sheet copy doesn't get wiped on reload).
+          useEffect(() => {
+            try { localStorage.setItem('hockey-scout-unsynced-diagrams', JSON.stringify(unsyncedDiagramSlots)); } catch {}
+          }, [unsyncedDiagramSlots]);
+
           // Save stat toggle preferences to localStorage
           useEffect(() => {
             try { localStorage.setItem('llc-show-plusminus', JSON.stringify(showPlusMinus)); } catch {}
@@ -1590,6 +1644,62 @@
                 if (typeof d.myArena === 'string') {
                   setMyTeamSetup(prev => ({ ...prev, arena: d.myArena }));
                 }
+                // v64.0: hydrate statToggles — admin or coach changes on one device propagate on reload.
+                if (d.statToggles && typeof d.statToggles === 'object') {
+                  if (typeof d.statToggles.showPlusMinus    === 'boolean') setShowPlusMinus(d.statToggles.showPlusMinus);
+                  if (typeof d.statToggles.showFaceoffs     === 'boolean') setShowFaceoffs(d.statToggles.showFaceoffs);
+                  if (typeof d.statToggles.showBlockedShots === 'boolean') setShowBlockedShots(d.statToggles.showBlockedShots);
+                  if (typeof d.statToggles.showPIM          === 'boolean') setShowPIM(d.statToggles.showPIM);
+                }
+                // v64.1: hydrate page 2 diagrams — Choice 1 two-tier rule, per slot:
+                //   (a) If this slot is marked unsynced-local → SKIP (local image too big for sheet;
+                //       preserve the uploader's copy; a stale null in the sheet would wipe it).
+                //   (b) If sheet key absent → SKIP (slot was never written; nothing to apply).
+                //   (c) If sheet value is null (explicit clear from another device) → APPLY null
+                //       (cross-device clears propagate).
+                //   (d) If sheet has an image AND local has no image → APPLY sheet (new device sees
+                //       the shared compressed copy).
+                //   (e) If sheet has an image AND local has an image → KEEP LOCAL (two-tier: the
+                //       uploader's high-quality Tier 1 copy wins over the sheet's compressed copy).
+                //
+                // Note on (e): this means cross-device UPDATES (A uploads newImage, B had oldImage)
+                // don't automatically propagate to B's local; B has to × first then reload. This is
+                // the trade-off Gerrit explicitly chose to keep the uploader-quality story intact.
+                // Cross-device CLEARS still work because they go through branch (c).
+                {
+                  const diagramPatch = {};
+                  // Snapshot the pre-hydration local image state (cannot read from state since set
+                  // calls are batched — we read the current render's snapshot via diagramImages).
+                  const localImgs = {
+                    image1: diagramImages.image1, image2: diagramImages.image2,
+                    image3: diagramImages.image3, image4: diagramImages.image4
+                  };
+                  const applySlot = (slotKey, syncKey) => {
+                    if (unsyncedDiagramSlots[slotKey]) return;            // (a)
+                    if (!(syncKey in d))                 return;            // (b)
+                    const sheetVal = d[syncKey];
+                    if (sheetVal === null) {                                // (c)
+                      diagramPatch[slotKey] = null;
+                      return;
+                    }
+                    if (!localImgs[slotKey])  diagramPatch[slotKey] = sheetVal;  // (d)
+                    // else (e): keep local — don't touch diagramPatch[slotKey]
+                  };
+                  applySlot('image1', 'page2Diagram1');
+                  applySlot('image2', 'page2Diagram2');
+                  applySlot('image3', 'page2Diagram3');
+                  applySlot('image4', 'page2Diagram4');
+                  if (d.page2DiagramMeta && typeof d.page2DiagramMeta === 'object') {
+                    if (typeof d.page2DiagramMeta.layout === 'string') diagramPatch.layout = d.page2DiagramMeta.layout;
+                    if (typeof d.page2DiagramMeta.notes1 === 'string') diagramPatch.notes1 = d.page2DiagramMeta.notes1;
+                    if (typeof d.page2DiagramMeta.notes2 === 'string') diagramPatch.notes2 = d.page2DiagramMeta.notes2;
+                    if (typeof d.page2DiagramMeta.notes3 === 'string') diagramPatch.notes3 = d.page2DiagramMeta.notes3;
+                    if (typeof d.page2DiagramMeta.notes4 === 'string') diagramPatch.notes4 = d.page2DiagramMeta.notes4;
+                  }
+                  if (Object.keys(diagramPatch).length > 0) {
+                    setDiagramImages(prev => ({ ...prev, ...diagramPatch }));
+                  }
+                }
                 console.log(`🔽 Live hydration applied for "${liveSlug}" — sections:`, Object.keys(d).filter(k => !k.startsWith('_')));
               } catch (e) {
                 console.warn('⚠️ Live hydration failed — using localStorage mirror:', e && e.message);
@@ -1682,6 +1792,107 @@
               scheduleSync('myArena', myTeamSetup.arena);
             }
           }, [myTeamSetup?.arena, scheduleSync]);
+
+          // (11) v64.0: statToggles — stat display preferences (+/-, faceoffs, blocked shots, PIM).
+          // Synced so admin changes made on one device propagate to the coach's primary browser on next
+          // load. Last-write-wins — coach's own browser can still toggle locally and overwrite.
+          useEffect(() => {
+            scheduleSync('statToggles', {
+              showPlusMinus:    !!showPlusMinus,
+              showFaceoffs:     !!showFaceoffs,
+              showBlockedShots: !!showBlockedShots,
+              showPIM:          !!showPIM
+            });
+          }, [showPlusMinus, showFaceoffs, showBlockedShots, showPIM, scheduleSync]);
+
+          // (12-15) v64.1: page 2 diagram images — two-tier sync. localStorage always holds the
+          // Tier 1 "uploader quality" version (what's displayed on this browser); the sheet gets a
+          // progressively-compressed copy that fits under the 45K cell limit. If the compression
+          // ladder runs out of tiers, the slot is marked unsynced-local so hydration preserves the
+          // local image on reload instead of applying a stale null from the sheet (Problem 1 from
+          // the v64.0 subscriber review).
+          const syncDiagramSlot = React.useCallback(async (slotKey, syncKey, dataUrl) => {
+            if (!dataUrl) {
+              // Explicit clear: sync null and lift any stale unsynced marker.
+              scheduleSync(syncKey, null);
+              setUnsyncedDiagramSlots(prev => prev[slotKey] ? { ...prev, [slotKey]: false } : prev);
+              return;
+            }
+            const fitted = await compressBase64ForSync(dataUrl, 30000);
+            if (fitted === null) {
+              // Even smallest tier didn't fit — mark local-only, DON'T write null (would wipe sheet
+              // copy a prior successful sync may have left) and DON'T call scheduleSync at all so
+              // we leave whatever was in the sheet before alone.
+              console.warn(`⚠️ ${syncKey}: too large for sheet even at smallest compression — kept local-only.`);
+              setUnsyncedDiagramSlots(prev => prev[slotKey] ? prev : { ...prev, [slotKey]: true });
+              return;
+            }
+            scheduleSync(syncKey, fitted);
+            setUnsyncedDiagramSlots(prev => prev[slotKey] ? { ...prev, [slotKey]: false } : prev);
+          }, [scheduleSync]);
+
+          useEffect(() => { syncDiagramSlot('image1', 'page2Diagram1', diagramImages.image1); }, [diagramImages.image1, syncDiagramSlot]);
+          useEffect(() => { syncDiagramSlot('image2', 'page2Diagram2', diagramImages.image2); }, [diagramImages.image2, syncDiagramSlot]);
+          useEffect(() => { syncDiagramSlot('image3', 'page2Diagram3', diagramImages.image3); }, [diagramImages.image3, syncDiagramSlot]);
+          useEffect(() => { syncDiagramSlot('image4', 'page2Diagram4', diagramImages.image4); }, [diagramImages.image4, syncDiagramSlot]);
+
+          // (16) v64.0: page 2 diagram meta — notes and the chosen layout. Small text payload; fits
+          // easily in one cell. Carries notes1..4 plus layout so a coach switching devices gets both
+          // their annotations AND their preferred grid arrangement back.
+          useEffect(() => {
+            scheduleSync('page2DiagramMeta', {
+              layout: diagramImages.layout || '3uneven',
+              notes1: diagramImages.notes1 || '',
+              notes2: diagramImages.notes2 || '',
+              notes3: diagramImages.notes3 || '',
+              notes4: diagramImages.notes4 || ''
+            });
+          }, [diagramImages.layout, diagramImages.notes1, diagramImages.notes2, diagramImages.notes3, diagramImages.notes4, scheduleSync]);
+
+          // v64.1: progressive compression ladder for the Google Sheet copy of a diagram.
+          // Takes a base64 data URL (the "Tier 1" version already in localStorage) and re-compresses
+          // it through tiers until the output fits under `maxBytes`. Returns the fitted data URL, or
+          // null if even the smallest tier doesn't fit (caller then marks the slot as unsynced-local).
+          //
+          // The TIERS table: each entry is a (max dimension, JPEG quality) pair that gets more
+          // aggressive. Most real diagrams exported from the 3rd-party tool land at Tier 1. Dense
+          // raw photos (e.g. a photo of a printed play sheet) may need Tier 3 or 4 to fit.
+          //
+          // Called by the four page2DiagramN sync useEffects; the display state keeps the high-quality
+          // Tier 1 version so the uploader always sees crisp output on their own browser.
+          const compressBase64ForSync = (dataUrl, maxBytes = 30000) => {
+            return new Promise((resolve) => {
+              if (!dataUrl || typeof dataUrl !== 'string') { resolve(null); return; }
+              const img = new Image();
+              img.onload = () => {
+                const tiers = [
+                  { maxW: 800, maxH: 800, q: 0.70 },
+                  { maxW: 600, maxH: 600, q: 0.60 },
+                  { maxW: 400, maxH: 400, q: 0.50 },
+                  { maxW: 300, maxH: 300, q: 0.40 }
+                ];
+                for (const tier of tiers) {
+                  try {
+                    let w = img.width, h = img.height;
+                    if (w > tier.maxW) { h = h * tier.maxW / w; w = tier.maxW; }
+                    if (h > tier.maxH) { w = w * tier.maxH / h; h = tier.maxH; }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(w);
+                    canvas.height = Math.round(h);
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const out = canvas.toDataURL('image/jpeg', tier.q);
+                    if (out.length <= maxBytes) { resolve(out); return; }
+                  } catch (err) { /* try next tier */ }
+                }
+                resolve(null);
+              };
+              img.onerror = () => resolve(null);
+              img.src = dataUrl;
+            });
+          };
 
           // Compress image before storing in localStorage
           const compressImage = (file, maxWidth = 800, maxHeight = 800, quality = 0.7, fillWhiteBackground = false) => {
@@ -4266,7 +4477,7 @@
           const myStat  = (fn) => myTeamIsGame1  ? '' : fn();
           const oppStat = (fn) => oppTeamIsGame1 ? '' : fn();
 
-          // v63.8: auto-fill venue resolver. Returns the best known home arena for a game card.
+          // v64.0: auto-fill venue resolver. Returns the best known home arena for a game card.
           //
           //   game.isHome (currentGame, nextGame) or game.wasHome (lastGame) tells us which side was home.
           //   side === 'my':   the card is on myTeam's side of the chart (its last/next/current game).
@@ -4274,9 +4485,13 @@
           //
           // v63.8 FIX vs v63.7: on my-side AWAY cards, only use opponentData.arena when THAT CARD'S
           // opponent is the currently-scouted opponent — otherwise last/next away games against other
-          // teams would wrongly show tonight's opponent's arena. For non-matching away games there's no
-          // stored arena, so we fall through to .location (Legacy Hockey's heuristic line — tournament
-          // name, neutral site, etc.). The coach can override any card with VenueField.
+          // teams would wrongly show tonight's opponent's arena.
+          //
+          // v64.0 NEW: added tier 4 (MSHSL_TEAMS DB arena from column F). This covers the gap when a
+          // card's home team isn't the currently-scouted opponent AND we don't have a paste for them —
+          // the DB entry (synced hourly from the published Google Sheet) now carries an arena string.
+          // Fallback order: coach override > tier 2 (paste source) > tier 3 (paste source) > tier 4
+          // (DB) > tier 5 (Legacy Hockey's parsed .location) > null.
           //
           // Return value is used BOTH as the input placeholder (screen) and as the print-only display
           // text when the override is blank — so if this is null, the card prints nothing.
@@ -4300,34 +4515,27 @@
               }
             } else { // 'opp'
               if (home === true && opponentData.arena) return opponentData.arena;
-              // home === false: opponent's opponent's arena — not stored anywhere, fall through
+              // home === false: opponent's opponent's arena — fall through to DB lookup
             }
-            // Fallback to Legacy Hockey's parsed .location (tournament name, neutral site, or blank)
-            return game.location || null;
-          };
 
-          // v63.8: inline-editable venue field for a game card. Override wins if set; else the auto-fill
-          // arena shows as placeholder (visible on screen, hidden on print via .placeholder-print-hide).
-          // On print, if either override OR auto-fill is set, a .print-only div renders the text.
-          // The input is .no-print so the PDF cleanly shows the resolved text with no form chrome.
-          const VenueField = ({ overrideKey, autoFill, style }) => {
-            const override = venueOverrides[overrideKey] || '';
-            const printed  = override || autoFill || '';
-            const baseStyle = { fontStyle: 'italic', padding: 0, outline: 'none', ...style };
-            return (
-              <>
-                <input
-                  type="text"
-                  className="no-print w-full border-0 bg-transparent text-center placeholder-print-hide"
-                  style={baseStyle}
-                  value={override}
-                  placeholder={autoFill || 'Enter venue'}
-                  onChange={(e) => setVenueOverrides(prev => ({ ...prev, [overrideKey]: e.target.value }))}
-                  title={override ? 'Coach override — clear the field to show the auto-filled arena again.' : 'Click and type to override the auto-filled arena.'}
-                />
-                {printed && <div className="print-only" style={baseStyle}>{printed}</div>}
-              </>
-            );
+            // v64.0 tier 4: MSHSL_TEAMS DB arena lookup by the card's home team.
+            // For my-side cards, home team = my team (home === true) OR opponent (home === false).
+            // For opp-side cards, home team = opponent (home === true) OR their opponent (home === false).
+            let homeTeamName = null;
+            if (side === 'my') {
+              if (home === true)  homeTeamName = myTeamSetup.teamName;
+              if (home === false) homeTeamName = game.opponent;
+            } else { // 'opp'
+              if (home === true)  homeTeamName = opponentData.teamName;
+              if (home === false) homeTeamName = game.opponent;
+            }
+            if (homeTeamName) {
+              const dbEntry = lookupTeam(homeTeamName);
+              if (dbEntry && dbEntry.arena) return dbEntry.arena;
+            }
+
+            // Final fallback: Legacy Hockey's parsed .location (tournament name, neutral site, or blank)
+            return game.location || null;
           };
 
           // Main Render
@@ -5452,6 +5660,8 @@
                         </>
                       )}
                     </div>
+                    {/* v64.1: Print PDF + ⓘ help tooltip. Save PDF removed — html2pdf output didn't
+                        match the print layout. The ⓘ keeps the "how to save as PDF" education piece. */}
                     <button onClick={() => {
                       const originalTitle = document.title;
                       try {
@@ -5465,18 +5675,23 @@
                         const dd = String(today.getDate()).padStart(2, '0');
                         const yyyy = today.getFullYear();
                         document.title = `LLC ${myTeam} vs ${opp} Game ${gameNum} ${mm}-${dd}-${yyyy}`;
-                      } catch(e) {
-                        console.error('Error setting print title:', e);
-                      }
+                      } catch(e) { console.error('Error setting print title:', e); }
                       window.print();
                       setTimeout(() => { document.title = originalTitle; }, 1000);
-                    }} className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 flex items-center gap-1 font-semibold" style={{ lineHeight: '1.1' }}>
+                    }} className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 flex items-center gap-1 font-semibold" style={{ lineHeight: '1.1' }}
+                       title="Opens your browser's print dialog. To save instead of print, set Destination → 'Save as PDF' and click Save.">
                       <Printer size={16} />
                       <div className="flex flex-col items-start" style={{ fontSize: '10px' }}>
                         <span>PDF</span>
                         <span>Print</span>
                       </div>
                     </button>
+                    {/* v64.1: ⓘ help tip on how to save as PDF from the print dialog */}
+                    <span
+                      className="no-print inline-flex items-center justify-center text-white font-bold cursor-help select-none"
+                      style={{ fontSize: '11px', background: '#374151', width: '18px', height: '18px', borderRadius: '50%', lineHeight: 1 }}
+                      title="Print PDF opens your browser's print dialog. To save a PDF instead of printing: set Destination to 'Save as PDF' and click Save."
+                    >i</span>
                     <button onClick={() => { setShareImageData(null); setShareBanner(null); setShowShareModal(true); }} className="bg-sky-500 text-white px-3 py-1 rounded hover:bg-sky-600 flex items-center gap-1 font-semibold" style={{ lineHeight: '1.1' }}>
                       <Share size={16} />
                       <div className="flex flex-col items-start" style={{ fontSize: '10px' }}>
@@ -5551,6 +5766,8 @@
                             overrideKey="myLast"
                             autoFill={getAutoVenue(myTeamData.lastGame, 'my')}
                             style={{ fontSize: 'clamp(7px, 0.8vw, 9px)', color: leftGameTextColor }}
+                            venueOverrides={venueOverrides}
+                            setVenueOverrides={setVenueOverrides}
                           />
                         </>
                       ) : (
@@ -5572,6 +5789,8 @@
                             overrideKey="myNext"
                             autoFill={getAutoVenue(myTeamData.nextGame, 'my')}
                             style={{ fontSize: 'clamp(7px, 0.8vw, 9px)', color: leftGameTextColor }}
+                            venueOverrides={venueOverrides}
+                            setVenueOverrides={setVenueOverrides}
                           />
                         </>
                       ) : (
@@ -5660,6 +5879,8 @@
                         overrideKey="myCurrent"
                         autoFill={getAutoVenue(myTeamData.currentGame, 'my')}
                         style={{ fontSize: 'clamp(8px, 0.9vw, 10px)', color: '#000000' }}
+                        venueOverrides={venueOverrides}
+                        setVenueOverrides={setVenueOverrides}
                       />
                     </div>
                   </div>
@@ -5728,6 +5949,8 @@
                             overrideKey="oppLast"
                             autoFill={getAutoVenue(opponentData.lastGame, 'opp')}
                             style={{ fontSize: 'clamp(7px, 0.8vw, 9px)', color: rightGameTextColor }}
+                            venueOverrides={venueOverrides}
+                            setVenueOverrides={setVenueOverrides}
                           />
                         </>
                       ) : (
@@ -5749,6 +5972,8 @@
                             overrideKey="oppNext"
                             autoFill={getAutoVenue(opponentData.nextGame, 'opp')}
                             style={{ fontSize: 'clamp(7px, 0.8vw, 9px)', color: rightGameTextColor }}
+                            venueOverrides={venueOverrides}
+                            setVenueOverrides={setVenueOverrides}
                           />
                         </>
                       ) : (
@@ -6600,6 +6825,7 @@
                   const DiagramCol = ({ imgKey, noteKey, width }) => {
                     const img = diagramImages[imgKey];
                     const note = diagramImages[noteKey] || '';
+                    const isUnsynced = !!unsyncedDiagramSlots[imgKey];  // v64.1
                     return (
                       <div style={{ width, position: 'relative', display: 'flex', flexDirection: 'column', minHeight: 0, flexShrink: 0 }}>
                         {img ? (
@@ -6609,6 +6835,22 @@
                               onClick={() => setDiagramImages({...diagramImages, [imgKey]: null})}
                               className="no-print absolute top-0 right-0 bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600"
                             >×</button>
+                            {/* v64.1: visible marker when this slot is local-only (image too big to sync). */}
+                            {isUnsynced && (
+                              <div
+                                className="no-print absolute bottom-0 left-0 text-white font-semibold"
+                                style={{
+                                  fontSize: '9px',
+                                  background: 'rgba(234, 88, 12, 0.92)',  // amber-600 with alpha
+                                  padding: '2px 6px',
+                                  borderTopRightRadius: '4px',
+                                  letterSpacing: '0.02em'
+                                }}
+                                title="This diagram is too large to sync to the Google Sheet — it lives on this browser only. Other devices won't see it."
+                              >
+                                ☁ Local only
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <div className="flex-1 flex flex-col bg-gray-50 rounded p-1 no-print">
