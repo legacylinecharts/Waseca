@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Legacy Line Charts v64.3</title>
+    <!-- v65.0: viewport locked to the page's 7.875in design width (~760px) so phones render the
+         full desktop layout and scale it down. Mobile print on iOS still spills to 4 pages
+         (known mobile-WebKit quirk) — coaches print from desktop. -->
+    <meta name="viewport" content="width=760">
+    <title>Legacy Line Charts v66.0</title>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@7.23.10/babel.min.js"></script>
@@ -19,8 +22,33 @@
         src: url('data:font/truetype;base64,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/t39gAYjAAAAAQBGAAADxQYjABEAACUHIScRNyEXFSE1IREhESMRIQPFvP32ubwCB7z+3v7GATrGAeikpKQE2qWl9nn8IQFeASMAAAABAEYAAAPTBiMACwAAKQERIREhESERIREhA9P+3v63/t4BIgFJASICgP2ABiP9gAKAAAAAAQBGAAABaQYjAAMAACkBESEBaf7dASMGIwAAAAEARgAAA5IGIwAJAAAlByEnNSEVIREhA5K7/im6ASIBCAEipKSk/X8FAQAAAQBGAAAD4wYjAAoAAAkCIQERIREhEQED4/58AYT+vf7I/t4BIgE4BiP87vzvAoD9gAYj/YACgAABAEYAAAMVBiMABQAAKQERIREhAxX9MQEjAawGI/r/AAEARgAABIQGIwALAAApARELAREhESEbASEEhP7d/fz+3gEi/P0BIwN1/eQCHPyLBiP95AIcAAAAAQBGAAAD3AYjAAoAACEBESERIQERIREXAqT+w/7fATcBPgEgAQM3/MkGI/zIAzj53wIAAAIARgAAA9YGIwAHAAsAACUHIScRNyEXAREhEQPWu/3kubkCHLv+3f61pKSkBNqlpfukA9/8IQAAAgBGAAADsQYjAAcACwAAAQchESERIRcBESERA7G8/nP+3gKvvP7e/tkCvKf96wYjpv26Acr+NgACAEb/wAPWBiMAAwAOAAABESEREycjJxE3IRcRBxcCs/61ozXYuLoCG7u1OAEiA9/8If6eQKQE2qWl+yefRgAAAgBGAAAD7QYjAAoADgAAKQEDIxEhESEXEQcBIREhA+3+yfdW/t0CubnG/ncBLf7TAoD9gAYjpf2/uQEfAV8AAAEARgAAA68GIwAVAAAlByEnNSEVIREhJxE3IRcVITUhESEXA6+5/gu7ASIBJf50u7sB9bn+3v7bAY65pKSk/X8BXqUCWaWk9Hb+oqUAAAAAAQBGAAADqQYjAAcAAAEhESERIREhA6n+4P7d/uADYwUB+v8FAQEiAAEARgAAA88GIwAJAAAlByEnESERIREhA8++/e+6ASIBRQEipaWkBX/6/wUBAAAAAAEARgAABC0GIwAKAAABGgETIQEhASEaAQI6QUs+ASn+ov7W/qEBKj1LApkBIwFUARP53QYj/uz+rQAAAAEARgAABbQGIwAMAAAJASELASEBIRsBMxsBBbT++f7YiIn+2P76ASl3n/CedwYj+d0Cp/1ZBiP83QMj/NwDJAABAEYAAAQyBiMACwAAKQELASEJASEbASEBBDL+xLq7/sUBWP66ATupqQE8/rkBtf5LAygC+/52AYr9BQABAEYAAAQtBiMACAAAAREhEQEhGwEhAsj+2v6kASrGwwE0AkP9vQJFA979twJJAAABAEYAAAOJBiMACQAAKQE1ASERIRUBIQOJ/L0B0v5WAxj+OgHJgwR/ASGe+50AAAACAEYAAARSBiMABwAKAAAhAyEDIQEhCQELAQMqRv7QRv7YAToBmAE6/lheXgFe/qIGI/ndAoAB1v4qAAADAEYAAAO1BiMAAwAHABAAAAEhESERIREhAQchESEXEQcXAWgBKv7WASr+1gJNuv1LArW6cHADowFe/CEBXv4kpAYjpf4diIsAAAAAAQBGAAADwgYjAA8AACUHIScRNyEXFSE1IREhNSEDwr79+7m5AgW+/t7+yAE4ASKkpKQE2qWm8nb8IX8AAgBGAAADzAYjAAUACQAAARcRByERAREhEQMQvLz9NgJk/r8GI6b7KKUGI/r/A9/8IQAAAAEARgAAAzsGIwALAAApAREhESERIREhESEDO/0LAu/+MwGN/nMB0wYj/t7+ov7d/qIAAAABAEYAAAM1BiMACQAAASERIREhESERIQM1/jQBjP50/t0C7wUB/qL+3f2ABiMAAAABAEYAAAPFBiMAEQAAJQchJxE3IRcVITUhESERIxEhA8W8/fa5vAIHvP7e/sYBOsYB6KSkpATapaX2efwhAV4BIwAAAAEARgAAA9MGIwALAAApAREhESERIREhESED0/7e/rf+3gEiAUkBIgKA/YAGI/2AAoAAAAABAEYAAAFpBiMAAwAAKQERIQFp/t0BIwYjAAAAAQBGAAADkgYjAAkAACUHISc1IRUhESEDkrv+KboBIgEIASKkpKT9fwUBAAABAEYAAAPjBiMACgAACQIhAREhESERAQPj/nwBhP69/sj+3gEiATgGI/zu/O8CgP2ABiP9gAKAAAEARgAAAxUGIwAFAAApAREhESEDFf0xASMBrAYj+v8AAQBGAAAEhAYjAAsAACkBEQsBESERIRsBIQSE/t39/P7eASL8/QEjA3X95AIc/IsGI/3kAhwAAAABAEYAAAPcBiMACgAAIQERIREhAREhERcCpP7D/t8BNwE+ASABAzf8yQYj/MgDOPnfAgAAAgBGAAAD1gYjAAcACwAAJQchJxE3IRcBESERA9a7/eS5uQIcu/7d/rWkpKQE2qWl+6QD3/whAAACAEYAAAOxBiMABwALAAABByERIREhFwERIREDsbz+c/7eAq+8/t7+2QK8p/3rBiOm/boByv42AAIARv/AA9YGIwADAA4AAAERIRETJyMnETchFxEHFwKz/rWjNdi4ugIbu7U4ASID3/wh/p5ApATapaX7J59GAAACAEYAAAPtBiMACgAOAAApAQMjESERIRcRBwEhESED7f7J91b+3QK5ucb+dwEt/tMCgP2ABiOl/b+5AR8BXwAAAQBGAAADrwYjABUAACUHISc1IRUhESEnETchFxUhNSERIRcDr7n+C7sBIgEl/nS7uwH1uf7e/tsBjrmkpKT9fwFepQJZpaT0dv6ipQAAAAABAEYAAAOpBiMABwAAASERIREhESEDqf7g/t3+4ANjBQH6/wUBASIAAQBGAAADzwYjAAkAACUHIScRIREhESEDz77977oBIgFFASKlpaQFf/r/BQEAAAAAAQBGAAAELQYjAAoAAAEaARMhASEBIRoBAjpBSz4BKf6i/tb+oQEqPUsCmQEjAVQBE/ndBiP+7P6tAAAAAQBGAAAFtAYjAAwAAAkBIQsBIQEhGwEzGwEFtP75/tiIif7Y/voBKXef8J53BiP53QKn/VkGI/zdAyP83AMkAAEARgAABDIGIwALAAApAQsBIQkBIRsBIQEEMv7Eurv+xQFY/roBO6mpATz+uQG1/ksDKAL7/nYBiv0FAAEARgAABC0GIwAIAAABESERASEbASECyP7a/qQBKsbDATQCQ/29AkUD3v23AkkAAAEARgAAA4kGIwAJAAApATUBIREhFQEhA4n8vQHS/lYDGP46AcmDBH8BIZ77nQAAAAEARgAAA7YGIwAPAAABFSERIREBNSEVITU3IRcRAWkCTfyQAk7+2P7avQH4uwGfff7eAhgCRKV29KSk/mQAAAABAEYAAAOqBiMAEAAAJQchJzUhFSERIREhESEVIRcDqrr+DrgBIgEg/b4DWP3KAYm5pKSk/X8B7wMS/t7NpAAAAAABAAACTgABAGABgAAGAMAAJAAm/90AJAAq/90AJAAt/90AJAAy/90AJAA0/90AJAA2/90AJAA3/u0AJAA4/90AJAA5/u0AJAA6/wEAJAA8/tkAJABG/90AJABK/90AJABN/90AJABS/90AJABU/90AJABW/90AJABX/u0AJABY/90AJABZ/u0AJABa/wEAJABc/tkAJQAk/9gAJgAk/9gAJwAk/9gAKQAk/wsAKQAt/40AKQBN/40AKgAk/9gALQAk/9gALwA3/tQALwA5/tQALwA6/x8ALwA8/okALwBX/tQALwBZ/tQALwBa/x8ALwBc/okAMgAk/9gAMwAk/1gAMwAt/7UAMwBN/7UANAAk/9gANgAk/9gANwAk/u0ANwAt/tQANwBE/u0ANwBN/tQAOAAk/9gAOQAk/u0AOQAt/xUAOQBN/xUAOgAk/vIAOgAt/zgAOgBN/zgAPAAk/tkAPAAt/o4APABN/o4ARAA3/u0ARABX/u0ARQAk/9gARgAk/9gARwAk/9gASQAk/wsASQAt/40ASQBN/40ASgAk/9gATQAk/9gATwA3/tQATwA5/tQATwA6/x8ATwA8/okATwBX/tQATwBZ/tQATwBa/x8ATwBc/okAUgAk/9gAUwAk/1gAUwAt/7UAUwBN/7UAVAAk/9gAVgAk/9gAVwAk/u0AVwAt/tQAVwBE/u0AVwBN/tQAWAAk/9gAWQAk/u0AWQAt/xUAWQBN/xUAWgAk/vIAWgAt/zgAWgBN/zgAXAAk/tkAXAAt/o4AXABN/o4AAAAAACgB5gABAAAAAAAAABYAAAABAAAAAAABAAoAFgABAAAAAAACAAcALQABAAAAAAADABcAFgABAAAAAAAEAAoAFgABAAAAAAAFABoANAABAAAAAAAGAAkATgADAAEEAwACAAwAVwADAAEEBQACABAAZwADAAEEBgACAAwAdwADAAEEBwACABAAgwADAAEECAACABAAkwADAAEECQAAACwAowADAAEECQABABQAzwADAAEECQACAA4A/QADAAEECQADAC4AzwADAAEECQAEABQAzwADAAEECQAFADQBCwADAAEECQAGABIBPwADAAEECQAIAB4BUQADAAEECQAJAB4BbwADAAEECgACAAwAVwADAAEECwACABABjQADAAEEDAACAAwAVwADAAEEDgACAAwBnQADAAEEEAACAA4BrQADAAEEEwACABIBuwADAAEEFAACAAwAVwADAAEEFQACABAAVwADAAEEFgACAAwAVwADAAEEGQACAA4BzQADAAEEGwACABABnQADAAEEHQACAAwAVwADAAEEHwACAAwAVwADAAEEJAACAA4B2wADAAEELQACAA4B6QADAAEICgACAAwAVwADAAEIFgACAAwAVwADAAEMCgACAAwAVwADAAEMDAACAAwAV6kgMjAwOSBNb2hhbW1lZCBSYWhtYW5KZXJzZXkgTTU0OlZlcnNpb24gMS4wMVJlZ3VsYXJWZXJzaW9uIDEuMDEgSnVuZSAyMSwgMjAxMEplcnNleU01NABOAG8AcgBtAGEAbABuAHkAbwBiAHkBDQBlAGoAbgDpAG4AbwByAG0AYQBsAFMAdABhAG4AZABhAHIAZAOaA7EDvQO/A70DuQO6A6wAqQAgADIAMAAwADkAIABNAG8AaABhAG0AbQBlAGQAIABSAGEAaABtAGEAbgBKAGUAcgBzAGUAeQAgAE0ANQA0ADoAVgBlAHIAcwBpAG8AbgAgADEALgAwADEAUgBlAGcAdQBsAGEAcgBWAGUAcgBzAGkAbwBuACAAMQAuADAAMQAgAEoAdQBuAGUAIAAyADEALAAgADIAMAAxADAASgBlAHIAcwBlAHkATQA1ADQATQA1ADQAIAAoAGoAdQBzAHQAbQBlADUANABzACkATQBvAGgAYQBtAG0AZQBkACAAUgBhAGgAbQBhAG4ATgBvAHIAbQBhAGEAbABpAE4AbwByAG0A4QBsAG4AZQBOAG8AcgBtAGEAbABlAFMAdABhAG4AZABhAGEAcgBkBB4EMQRLBEcEPQRLBDkATgBhAHYAYQBkAG4AbwBBAHIAcgB1AG4AdABhAAAAAAIAAAAAAAD/JwCWAAAAAAAAAAAAAAAAAAAAAAAAAAAAYwAAAAEAAgADAAQABQAGAAcACAAJAAoACwAMAA0ADgAPABAAEQASABMAFAAVABYAFwAYABkAGgAbABwAHQAeAB8AIAAhACIAIwAkACUAJgAnACgAKQAqACsALAAtAC4ALwAwADEAMgAzADQANQA2ADcAOAA5ADoAOwA8AD0APgA/AEAAQQBCAEMARABFAEYARwBIAEkASgBLAEwATQBOAE8AUABRAFIAUwBUAFUAVgBXAFgAWQBaAFsAXABdAF4AXwBgAGEBAgAAAAAAAAAB//8AAg==') format('truetype');
       }
       @media print {
+        /* v66.0: back to the v64.1-era print behavior. Picker uses display:none (the
+           long-standing .no-print class) and the goalie-card-extended wrapper reverts to
+           100% in print. These two rules together give every player card ~249px in print,
+           uniform across every browser (including iOS Safari). The v65.5-v65.9 grid tilts
+           that chased on-screen uniformity are all reverted — those depended on CSS tricks
+           (visibility:hidden, calc()+1fr) that Chrome honored but iOS Safari rendered
+           differently, which showed up as Line 4 cards wider than Lines 1-3 in print. */
         .goalie-card-extended {
           width: 100% !important;
+        }
+
+        /* v65.9 keepers — these are safe cross-browser print cleanups: */
+
+        /* When the user toggles Notes OFF (notes-text-hidden class), hide the entire
+           notes 2-cell block in print — not just the text. Without this the notes cells
+           still show as empty white boxes with grey borders, which looks messy. */
+        .notes-text-hidden {
+          visibility: hidden !important;
+        }
+        /* Empty player slots: the pair wrapper has bg-{color}-200 that fills its
+           interior. For an empty slot, that tint bleeds through and looks like a
+           half-filled colored rectangle. Make every pair wrapper's bg transparent in
+           print so filled cards still read fine (they have their own white bg) but empty
+           slot cells sit on plain white page bg. Team color still shows as the pair's
+           border. */
+        div.rounded.p-0.border-2[class*="bg-"] {
+          background-color: transparent !important;
         }
       }
     </style>
@@ -983,10 +1011,10 @@
               line1: { lw: null, c: null, rw: null, color: 'WHITE' },
               line2: { lw: null, c: null, rw: null, color: 'WHITE' },
               line3: { lw: null, c: null, rw: null, color: 'WHITE' },
-              line4: { lw: null, c: null, rw: null, color: 'WHITE' },
+              line4: { lw: null, c: null, rw: null, rw2: null, color: 'WHITE' },  /* v65.2: rw2 holds the 13th F in THIRTEEN_FORWARDS mode */
               d1: { ld: null, rd: null, color: 'WHITE' },
               d2: { ld: null, rd: null, color: 'WHITE' },
-              d3: { ld: null, rd: null, color: 'WHITE' },
+              d3: { ld: null, rd: null, rd2: null, color: 'WHITE' },  /* v65.4: rd2 holds the 7th D in SEVEN_D mode */
               goalies: { starter: null, starterColor: 'WHITE', backup: null, backupColor: 'WHITE', third: null, thirdColor: 'WHITE' }
             };
           };
@@ -1057,25 +1085,40 @@
           const [showCareerStats, setShowCareerStats] = useState(false);
           const [showPronunciations, setShowPronunciations] = useState(false);
 
-          // v63.3: 3-goalie mode is now a 3-state string (replaces v60.9 boolean useThreeGoalies).
-          //   'STANDARD'          — 2 goalies, 12F / 6D, notes live in D3 right-column
-          //   'THREE_G_EJECT_F'   — 3 goalies, 11F / 6D (4th-line RW ejected to Available; notes move to Line 4 right-column; 3rd G takes D3 right-column)
-          //   'THREE_G_EJECT_D'   — 3 goalies, 12F / 5D (3rd-pair RD ejected to Available; notes move inline with D3 LD; 3rd G stays in D3 right-column)
+          // v63.3 / v65.2 / v65.4: 5-state mode.
+          //   'STANDARD'          — 2G / 12F / 6D, standard D/G section
+          //   'THREE_G_EJECT_F'   — 3G / 11F / 6D
+          //   'THREE_G_EJECT_D'   — 3G / 12F / 5D
+          //   'THIRTEEN_FORWARDS' — 2G / 13F / 5D (v65.2): D/G section replaced by two parallel
+          //                        columns (cols 1-2 = D pairs + notes, col 3 = 13th F + goalie
+          //                        stack). All player cards are the same size as forward cards.
+          //   'SEVEN_D'           — 2G / 11F / 7D (v65.4): Line 4 = LW+C+Notes (same as EJECT_F);
+          //                        D3 becomes a full-width 3-card line with ONE shared color frame
+          //                        (LD + RD + rd2), like a forward line of 3 skaters. Separate state
+          //                        from EJECT_F — in v65.2 they shared THREE_G_EJECT_F because the
+          //                        D3 right slot was assumed to fit "either a goalie or a Dman",
+          //                        but Gerrit's directive (12/29): 7D's D3 must display as one
+          //                        shared-frame line of 3 Dmen, not as 2D + goalie-sized card.
           // Backward-compat: migrates old 'hockey-scout-three-goalies' boolean key on first load.
           const [goalieMode, setGoalieMode] = useState(() => {
             try {
               const savedNew = localStorage.getItem('hockey-scout-goalie-mode');
-              if (savedNew === 'STANDARD' || savedNew === 'THREE_G_EJECT_F' || savedNew === 'THREE_G_EJECT_D') return savedNew;
+              if (savedNew === 'STANDARD' || savedNew === 'THREE_G_EJECT_F' || savedNew === 'THREE_G_EJECT_D' || savedNew === 'THIRTEEN_FORWARDS' || savedNew === 'SEVEN_D') return savedNew;
               const savedOld = localStorage.getItem('hockey-scout-three-goalies');
               return savedOld === 'true' ? 'THREE_G_EJECT_F' : 'STANDARD';
             } catch { return 'STANDARD'; }
           });
-          // v63.3: dropdown open/close for the +3rd Goalie button menu
+          // v63.3: dropdown open/close for the Lineup Format button menu
           const [goalieMenuOpen, setGoalieMenuOpen] = useState(false);
-          // v63.3: derived booleans for render branches
-          const isThreeG = goalieMode !== 'STANDARD';
-          const isEjectF = goalieMode === 'THREE_G_EJECT_F';
-          const isEjectD = goalieMode === 'THREE_G_EJECT_D';
+          // v63.3 / v65.2 / v65.4: derived booleans for render branches. isThreeG only covers the two
+          // actual 3-goalie modes (THIRTEEN_FORWARDS and SEVEN_D are 2G and render their own sections).
+          const isThreeG     = goalieMode === 'THREE_G_EJECT_F' || goalieMode === 'THREE_G_EJECT_D';
+          const isEjectF     = goalieMode === 'THREE_G_EJECT_F';
+          const isEjectD     = goalieMode === 'THREE_G_EJECT_D';
+          const isThirteenF  = goalieMode === 'THIRTEEN_FORWARDS';
+          const isSevenD     = goalieMode === 'SEVEN_D';
+          // v65.4: Line 4 renders as LW+C+Notes in EJECT_F AND SEVEN_D (both eject RW).
+          const isLine4TwoSlot = isEjectF || isSevenD;
 
           // v63.8: per-card venue overrides. Each card on page 1 has an inline-editable venue field;
           // typed overrides live here, keyed by card. Auto-fill (home team's known arena) shows as
@@ -1649,7 +1692,7 @@
                   }));
                 }
                 // v63.3: hydrate goalieMode from sheet (validated whitelist; falls back to local value otherwise)
-                if (d.goalieMode === 'STANDARD' || d.goalieMode === 'THREE_G_EJECT_F' || d.goalieMode === 'THREE_G_EJECT_D') {
+                if (d.goalieMode === 'STANDARD' || d.goalieMode === 'THREE_G_EJECT_F' || d.goalieMode === 'THREE_G_EJECT_D' || d.goalieMode === 'THIRTEEN_FORWARDS' || d.goalieMode === 'SEVEN_D') {
                   setGoalieMode(d.goalieMode);
                 }
                 // v63.8: hydrate venueOverrides from sheet so a coach's typed venue overrides follow them across devices
@@ -3299,9 +3342,13 @@
                 ['line1','line2','line3','line4'].forEach(l => {
                   if (nl[l]) { nl[l].lw=upd(nl[l].lw); nl[l].c=upd(nl[l].c); nl[l].rw=upd(nl[l].rw); }
                 });
+                // v65.2: line4.rw2 holds the 13th F in THIRTEEN_FORWARDS mode — refresh it too.
+                if (nl.line4 && 'rw2' in nl.line4) { nl.line4.rw2 = upd(nl.line4.rw2); }
                 ['d1','d2','d3'].forEach(d => {
                   if (nl[d]) { nl[d].ld=upd(nl[d].ld); nl[d].rd=upd(nl[d].rd); }
                 });
+                // v65.4: d3.rd2 holds the 7th D in SEVEN_D mode — refresh it too.
+                if (nl.d3 && 'rd2' in nl.d3) { nl.d3.rd2 = upd(nl.d3.rd2); }
                 if (nl.goalies) { nl.goalies.starter=upd(nl.goalies.starter); nl.goalies.backup=upd(nl.goalies.backup); nl.goalies.third=upd(nl.goalies.third); }
                 return nl;
               });
@@ -3835,23 +3882,31 @@
           // visible again and ready for a drag-drop or Available-list click.
           const applyGoalieMode = (next) => {
             if (next === goalieMode) { setGoalieMenuOpen(false); return; }
+            const prevMode = goalieMode;
             setLines(prev => {
               let out = prev;
               if (next === 'STANDARD') {
-                // 3rd goalie slot disappears
-                if (out.goalies && out.goalies.third) {
-                  out = { ...out, goalies: { ...out.goalies, third: null } };
-                }
+                if (out.goalies && out.goalies.third) out = { ...out, goalies: { ...out.goalies, third: null } };
               } else if (next === 'THREE_G_EJECT_F') {
-                // Line 4 RW slot disappears
-                if (out.line4 && out.line4.rw) {
-                  out = { ...out, line4: { ...out.line4, rw: null } };
-                }
+                if (out.line4 && out.line4.rw)         out = { ...out, line4: { ...out.line4, rw: null } };
               } else if (next === 'THREE_G_EJECT_D') {
-                // D3 RD slot disappears
-                if (out.d3 && out.d3.rd) {
-                  out = { ...out, d3: { ...out.d3, rd: null } };
-                }
+                if (out.d3 && out.d3.rd)               out = { ...out, d3: { ...out.d3, rd: null } };
+              } else if (next === 'THIRTEEN_FORWARDS') {
+                // v65.2: 13F uses 5D — D3 RD becomes notes; eject any player there.
+                if (out.d3 && out.d3.rd)               out = { ...out, d3: { ...out.d3, rd: null } };
+              } else if (next === 'SEVEN_D') {
+                // v65.4: 7D ejects Line 4 RW (Line 4 becomes LW+C+Notes like EJECT_F) AND the
+                // 3rd goalie if one was set in a prior 3G mode (SEVEN_D is 2G).
+                if (out.line4 && out.line4.rw)         out = { ...out, line4: { ...out.line4, rw: null } };
+                if (out.goalies && out.goalies.third)  out = { ...out, goalies: { ...out.goalies, third: null } };
+              }
+              // v65.2: switching AWAY from 13F also ejects the 13th-F slot (line4.rw2).
+              if (prevMode === 'THIRTEEN_FORWARDS' && next !== 'THIRTEEN_FORWARDS') {
+                if (out.line4 && out.line4.rw2)        out = { ...out, line4: { ...out.line4, rw2: null } };
+              }
+              // v65.4: switching AWAY from 7D also ejects the 7th-D slot (d3.rd2).
+              if (prevMode === 'SEVEN_D' && next !== 'SEVEN_D') {
+                if (out.d3 && out.d3.rd2)              out = { ...out, d3: { ...out.d3, rd2: null } };
               }
               return out;
             });
@@ -5665,24 +5720,25 @@
                         <span>{coachNotes.notesVisible ? 'ON' : 'OFF'}</span>
                       </div>
                     </button>
-                    {/* v63.3: +3rd Goalie as a dropdown with 3 choices (STANDARD / EJECT_F / EJECT_D).
-                        Transition helper handles auto-ejecting the slot that is about to disappear so
-                        no stranded player is hidden off-chart. */}
+                    {/* v65.2: renamed from "+3rd Goalie" to "Lineup Format" — same goalieMode state,
+                        now covers 5 options including 13 Forwards and 7th Dman. 🥅 → 📋 to match. */}
                     <div className="relative inline-block">
                       <button
                         onClick={() => setGoalieMenuOpen(!goalieMenuOpen)}
-                        className={`${isThreeG ? 'bg-amber-600 hover:bg-amber-700' : 'bg-gray-500 hover:bg-gray-600'} text-white px-3 py-1 rounded flex items-center gap-1 font-semibold`}
+                        className={`${isThreeG || isThirteenF || isSevenD ? 'bg-amber-600 hover:bg-amber-700' : 'bg-gray-500 hover:bg-gray-600'} text-white px-3 py-1 rounded flex items-center gap-1 font-semibold`}
                         style={{ lineHeight: '1.1' }}
                         title={
-                          goalieMode === 'STANDARD'    ? '2-goalie mode (default). Click to choose a 3-goalie layout.' :
-                          goalieMode === 'THREE_G_EJECT_F' ? '3-goalie mode: 4th-line RW ejected (11F / 6D). Click to change.' :
-                                                            '3-goalie mode: 3rd-pair RD ejected (12F / 5D). Click to change.'
+                          goalieMode === 'STANDARD'          ? 'Standard lineup (2G / 12F / 6D). Click to choose a different layout.' :
+                          goalieMode === 'THREE_G_EJECT_F'   ? '3-goalie layout (3G / 11F / 6D). Click to change.' :
+                          goalieMode === 'THREE_G_EJECT_D'   ? '3-goalie layout (3G / 12F / 5D). Click to change.' :
+                          goalieMode === 'THIRTEEN_FORWARDS' ? '13 Forwards layout (2G / 13F / 5D). Click to change.' :
+                          /* SEVEN_D */                        '7th Dman layout (2G / 11F / 7D). Click to change.'
                         }
                       >
-                        <span style={{ fontSize: '14px' }}>🥅</span>
+                        <span style={{ fontSize: '14px' }}>📋</span>
                         <div className="flex flex-col items-start" style={{ fontSize: '10px' }}>
-                          <span>{goalieMode === 'STANDARD' ? '+3rd' : (isEjectF ? '3G: F' : '3G: D')}</span>
-                          <span>{goalieMode === 'STANDARD' ? 'Goalie ▾' : 'Eject ▾'}</span>
+                          <span>Lineup</span>
+                          <span>Format ▾</span>
                         </div>
                       </button>
                       {goalieMenuOpen && (
@@ -5727,6 +5783,32 @@
                               <span style={{ fontSize: '14px' }}>🥅</span>
                               <span style={{ fontSize: '12px', flex: 1, textAlign: 'left' }}>3 Goalies (12 F &amp; 5 D)</span>
                               {isEjectD && <span style={{ fontSize: '14px' }}>✓</span>}
+                            </button>
+                            {/* v65.2: 13 Forwards — D/G section rebuilt as two parallel columns
+                                (cols 1-2 = D pairs + notes, col 3 = 13th F + goalie stack). */}
+                            <button
+                              onClick={() => applyGoalieMode('THIRTEEN_FORWARDS')}
+                              className={`w-full flex items-center gap-2 px-3 py-2 font-semibold text-white ${isThirteenF ? 'bg-amber-700' : 'bg-amber-500 hover:bg-amber-600'}`}
+                              style={{ lineHeight: '1.1' }}
+                              title="2G / 13F / 5D. 13th forward + both goalies live in col 3; D pairs + notes in cols 1-2."
+                            >
+                              <span style={{ fontSize: '14px' }}>🅵</span>
+                              <span style={{ fontSize: '12px', flex: 1, textAlign: 'left' }}>13 Forwards (13 F &amp; 5 D)</span>
+                              {isThirteenF && <span style={{ fontSize: '14px' }}>✓</span>}
+                            </button>
+                            {/* v65.4: 7th Dman — its OWN state (SEVEN_D). Line 4 same as EJECT_F
+                                (LW+C+Notes, RW ejected), D3 becomes a full-width 3-card line with
+                                ONE shared color frame (LD+RD+rd2), like a forward line of 3
+                                skaters. Goalies = 2 (no 3rd goalie). */}
+                            <button
+                              onClick={() => applyGoalieMode('SEVEN_D')}
+                              className={`w-full flex items-center gap-2 px-3 py-2 font-semibold text-white ${isSevenD ? 'bg-amber-700' : 'bg-amber-500 hover:bg-amber-600'}`}
+                              style={{ lineHeight: '1.1' }}
+                              title="2G / 11F / 7D. Line 4 = LW+C+Notes; D3 = LD+RD+7D in one shared color frame."
+                            >
+                              <span style={{ fontSize: '14px' }}>🅳</span>
+                              <span style={{ fontSize: '12px', flex: 1, textAlign: 'left' }}>7th Dman (11 F &amp; 7 D)</span>
+                              {isSevenD && <span style={{ fontSize: '14px' }}>✓</span>}
                             </button>
                           </div>
                         </>
@@ -5778,10 +5860,10 @@
                             line1: { lw: null, c: null, rw: null, color: 'WHITE' },
                             line2: { lw: null, c: null, rw: null, color: 'WHITE' },
                             line3: { lw: null, c: null, rw: null, color: 'WHITE' },
-                            line4: { lw: null, c: null, rw: null, color: 'WHITE' },
+                            line4: { lw: null, c: null, rw: null, rw2: null, color: 'WHITE' },  /* v65.2: rw2 holds the 13th F in THIRTEEN_FORWARDS mode */
                             d1: { ld: null, rd: null, color: 'WHITE' },
                             d2: { ld: null, rd: null, color: 'WHITE' },
-                            d3: { ld: null, rd: null, color: 'WHITE' },
+                            d3: { ld: null, rd: null, rd2: null, color: 'WHITE' },  /* v65.4: rd2 holds the 7th D in SEVEN_D mode */
                             goalies: { starter: null, starterColor: 'WHITE', backup: null, backupColor: 'WHITE' }
                           });
                           console.log('🧹 Cleared all line assignments');
@@ -6156,9 +6238,15 @@
                       </div>
                     </div>
                   ))}
-                  {/* Line 4 — v63.3: 3-slot (LW+C+RW) in STANDARD and D-eject modes; 2-slot (LW+C) + notes only in F-eject.
-                      D-eject keeps all 12 forwards on-chart; its layout surgery happens in the D3 row below. */}
-                  {!isEjectF ? (
+                  {/* Line 4 — 3-slot (LW+C+RW) in STANDARD, D-eject, and 13F modes;
+                      2-slot (LW+C) + Notes in F-eject AND 7D modes (both eject RW).
+                      D-eject keeps all 12 forwards on-chart; its layout surgery happens in the D3 row below.
+                      v66.0: 2-slot branch uses grid-cols-3 + col-span-2 (v64.1 structure) for
+                      cross-browser print reliability. Line 4 pair cards print at the same width
+                      as Lines 1-3 (picker is display:none in print, so each 2-cell and 3-cell row
+                      ends up at ~249 per card). On screen the Line 4 cards sit ~5px narrower than
+                      forward lines — this is the long-standing v64.1 behavior. */}
+                  {!isLine4TwoSlot ? (
                     <div key="line4" className={`mb-1 rounded p-0 border-2 ${colorClasses[lines.line4.color]}`}>
                       <div className="flex items-center gap-0 mb-0">
                         <ColorPicker value={lines.line4.color} onChange={(c) => handleLineColorChange('line4', c)} />
@@ -6181,9 +6269,10 @@
                         </div>
                       </div>
                       {/* Notes container relocated here when 3-goalie mode is on. Identical 1/3 width × 85px geometry as D3 right column. */}
+                      {/* v65.0: each cell hides on print when empty — mirrors the Managers / Injured pattern on page 1. */}
                       <div className={`grid grid-cols-2 gap-2 ${!coachNotes.notesVisible ? 'notes-text-hidden' : ''}`} style={{ height: '85px' }}>
-                        <div className="border-2 rounded flex flex-col" style={{ 
-                          borderColor: myTeamSetup.colors.primary, 
+                        <div className={`border-2 rounded flex flex-col ${!(coachNotes.pk || '').trim() ? 'print-hide-empty' : ''}`} style={{
+                          borderColor: myTeamSetup.colors.primary,
                           background: `${myTeamSetup.colors.primary}10`,
                           padding: '2px'
                         }}>
@@ -6197,10 +6286,10 @@
                           />
                           <div className="flex-1 flex flex-col justify-around" style={{ fontSize: '9px', lineHeight: '1.0' }}>
                             {[0,1,2,3,4].map(i => (
-                              <input 
+                              <input
                                 key={i}
-                                type="text" 
-                                placeholder="" 
+                                type="text"
+                                placeholder=""
                                 className="w-full border-0 bg-transparent text-center"
                                 style={{ fontSize: '9px', padding: '0px', outline: 'none', fontWeight: 'normal' }}
                                 value={coachNotes.pk?.split('\n')[i] || ''}
@@ -6213,8 +6302,8 @@
                             ))}
                           </div>
                         </div>
-                        <div className="border-2 rounded flex flex-col" style={{ 
-                          borderColor: myTeamSetup.colors.primary, 
+                        <div className={`border-2 rounded flex flex-col ${!(coachNotes.pp || '').trim() ? 'print-hide-empty' : ''}`} style={{
+                          borderColor: myTeamSetup.colors.primary,
                           background: `${myTeamSetup.colors.primary}10`,
                           padding: '2px'
                         }}>
@@ -6249,7 +6338,126 @@
                   )}
                 </div>
 
-                {/* Defense Pairs + Goalies + PK/PP */}
+                {/* Defense Pairs + Goalies + PK/PP. v65.2: 13F mode renders a totally different
+                    section built as two parallel columns so col 3 can have independent row heights
+                    (the 13th-F card + both goalie cards) without leaving blank space next to the D
+                    pairs. All other modes render the existing section unchanged. */}
+                {isThirteenF ? (
+                  <div className="mb-1">
+                    {/* v65.2 THIRTEEN_FORWARDS layout — two parallel columns inside one grid.
+                        LEFT COL (col-span-2): DEFENSE PAIRS header, column labels, 3 D pair rows
+                                               (D3 shows LD + Notes in place of RD).
+                        RIGHT COL (col-span-1): 13th F player card, GOALIES text, STARTER box,
+                                                Starter G card, Backup G card. All cards use the
+                                                same CSS as forward-line cards — no goalie-extended
+                                                width bleed — so every card on the chart is the
+                                                same size.  */}
+                    {/* v66.0: 13F outer grid back to grid-cols-3 with col-span-2 on left col.
+                        Cross-browser safe. */}
+                    <div className="grid grid-cols-3 gap-1">
+                      {/* LEFT COLUMN */}
+                      <div className="col-span-2 flex flex-col gap-1">
+                        <h2 style={{ fontSize: '13px' }} className="font-bold text-center">DEFENSE PAIRS</h2>
+                        <div className="grid grid-cols-2 gap-1">
+                          <div className="text-xs font-bold text-center" style={{ fontSize: '11px', backgroundColor: '#222222', color: '#FFFFFF', padding: '2px 0', borderRadius: '4px' }}>LEFT DEFENSE</div>
+                          <div className="text-xs font-bold text-center" style={{ fontSize: '11px', backgroundColor: '#222222', color: '#FFFFFF', padding: '2px 0', borderRadius: '4px' }}>RIGHT DEFENSE</div>
+                        </div>
+                        {/* D1 pair — same structure as Standard, minus the grid wrap */}
+                        <div className={`rounded p-0 border-2 ${colorClasses[lines.d1.color]}`}>
+                          <div className="flex items-center gap-0">
+                            <ColorPicker value={lines.d1.color} onChange={(c) => handleLineColorChange('d1', c)} />
+                            <div className="flex-1 grid grid-cols-2 gap-1">
+                              <LineSlot line="d1" position="ld" label="LD" showLabel={false} />
+                              <LineSlot line="d1" position="rd" label="RD" showLabel={false} />
+                            </div>
+                          </div>
+                        </div>
+                        {/* D2 pair */}
+                        <div className={`rounded p-0 border-2 ${colorClasses[lines.d2.color]}`}>
+                          <div className="flex items-center gap-0">
+                            <ColorPicker value={lines.d2.color} onChange={(c) => handleLineColorChange('d2', c)} />
+                            <div className="flex-1 grid grid-cols-2 gap-1">
+                              <LineSlot line="d2" position="ld" label="LD" showLabel={false} />
+                              <LineSlot line="d2" position="rd" label="RD" showLabel={false} />
+                            </div>
+                          </div>
+                        </div>
+                        {/* D3 row — v66.0: back to plain grid-cols-2 (half + half of left col).
+                            Notes keep their own grey styling (NO D color frame). */}
+                        <div className="grid grid-cols-2 gap-1">
+                          <div className={`rounded p-0 border-2 ${colorClasses[lines.d3.color]}`}>
+                            <div className="flex items-center gap-0">
+                              <ColorPicker value={lines.d3.color} onChange={(c) => handleLineColorChange('d3', c)} />
+                              <div className="flex-1" style={{ minWidth: 0 }}>
+                                <LineSlot line="d3" position="ld" label="LD" showLabel={false} />
+                              </div>
+                            </div>
+                          </div>
+                          <div className={`grid grid-cols-2 gap-2 ${!coachNotes.notesVisible ? 'notes-text-hidden' : ''}`}>
+                            <div className={`border-2 rounded flex flex-col ${!(coachNotes.pk || '').trim() ? 'print-hide-empty' : ''}`} style={{
+                              borderColor: myTeamSetup.colors.primary,
+                              background: `${myTeamSetup.colors.primary}10`,
+                              padding: '2px'
+                            }}>
+                              <input type="text" value={coachNotes.pkTitle || ''} placeholder="Add Notes" onChange={(e) => setCoachNotes({...coachNotes, pkTitle: e.target.value})} className="w-full border-0 bg-transparent text-center font-bold placeholder-print-hide" style={{ fontSize: '10px', padding: '0px', outline: 'none', marginBottom: '0px' }} />
+                              <div className="flex-1 flex flex-col justify-around" style={{ fontSize: '9px', lineHeight: '1.0' }}>
+                                {[0,1,2,3,4].map(i => (
+                                  <input key={i} type="text" placeholder="" className="w-full border-0 bg-transparent text-center" style={{ fontSize: '9px', padding: '0px', outline: 'none', fontWeight: 'normal' }} value={coachNotes.pk?.split('\n')[i] || ''} onChange={(e) => { const pkLines = coachNotes.pk?.split('\n') || ['','','','','']; pkLines[i] = e.target.value; setCoachNotes({...coachNotes, pk: pkLines.join('\n')}); }} />
+                                ))}
+                              </div>
+                            </div>
+                            <div className={`border-2 rounded flex flex-col ${!(coachNotes.pp || '').trim() ? 'print-hide-empty' : ''}`} style={{
+                              borderColor: myTeamSetup.colors.primary,
+                              background: `${myTeamSetup.colors.primary}10`,
+                              padding: '2px'
+                            }}>
+                              <input type="text" value={coachNotes.ppTitle || ''} placeholder="Add Notes" onChange={(e) => setCoachNotes({...coachNotes, ppTitle: e.target.value})} className="w-full border-0 bg-transparent text-center font-bold placeholder-print-hide" style={{ fontSize: '10px', padding: '0px', outline: 'none', marginBottom: '0px' }} />
+                              <div className="flex-1 flex flex-col justify-around" style={{ fontSize: '9px', lineHeight: '1.0' }}>
+                                {[0,1,2,3,4].map(i => (
+                                  <input key={i} type="text" placeholder="" className="w-full border-0 bg-transparent text-center" style={{ fontSize: '9px', padding: '0px', outline: 'none', fontWeight: 'normal' }} value={coachNotes.pp?.split('\n')[i] || ''} onChange={(e) => { const ppLines = coachNotes.pp?.split('\n') || ['','','','','']; ppLines[i] = e.target.value; setCoachNotes({...coachNotes, pp: ppLines.join('\n')}); }} />
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      {/* RIGHT COLUMN (col 3) — v66.0: simple wrappers, no extended bleed.
+                          ColorPicker stays on the RIGHT edge of each card. In print all cards
+                          land at the standard ~249px like Standard mode's goalies. */}
+                      <div className="flex flex-col gap-1">
+                        {/* 13th F card */}
+                        <div className={`rounded p-0 border-2 ${colorClasses[lines.line4.color]}`}>
+                          <div className="flex items-center gap-0">
+                            <div className="flex-1" style={{ minWidth: 0 }}>
+                              <LineSlot line="line4" position="rw2" label="RW" showLabel={false} />
+                            </div>
+                            <ColorPicker value={lines.line4.color} onChange={(c) => handleLineColorChange('line4', c)} />
+                          </div>
+                        </div>
+                        <h2 style={{ fontSize: '13px' }} className="font-bold text-center">GOALIES</h2>
+                        <div className="text-xs font-bold text-center" style={{ fontSize: '11px', backgroundColor: '#222222', color: '#FFFFFF', padding: '2px 0', borderRadius: '4px' }}>STARTER</div>
+                        {/* Starter goalie */}
+                        <div className={`rounded p-0 border-2 ${colorClasses[lines.goalies.starterColor]}`}>
+                          <div className="flex items-center gap-0">
+                            <div className="flex-1" style={{ minWidth: 0 }}>
+                              <LineSlot line="goalies" position="starter" label="Starter" showLabel={false} />
+                            </div>
+                            <ColorPicker value={lines.goalies.starterColor} onChange={(c) => handleGoalieColorChange('starter', c)} />
+                          </div>
+                        </div>
+                        {/* Backup goalie */}
+                        <div className={`rounded p-0 border-2 ${colorClasses[lines.goalies.backupColor]}`}>
+                          <div className="flex items-center gap-0">
+                            <div className="flex-1" style={{ minWidth: 0 }}>
+                              <LineSlot line="goalies" position="backup" label="Backup" showLabel={false} />
+                            </div>
+                            <ColorPicker value={lines.goalies.backupColor} onChange={(c) => handleGoalieColorChange('backup', c)} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
                 <div className="mb-1">
                   <div className="grid grid-cols-3 gap-2 mb-0">
                     <h2 style={{ fontSize: '13px' }} className="font-bold col-span-2 text-center">DEFENSE PAIRS</h2>
@@ -6262,7 +6470,10 @@
                     <div className="text-xs font-bold text-center" style={{ fontSize: '11px', backgroundColor: '#222222', color: '#FFFFFF', padding: '2px 0', borderRadius: '4px' }}>STARTER</div>
                   </div>
 
-                  {/* D1 + Starter Goalie */}
+                  {/* D1 + Starter Goalie — v66.0: v64.1-era structure (grid-cols-3 + col-span-2).
+                      In print all player cards land at ~249px (picker display:none, card space
+                      distributed evenly in each grid). On screen D cards are ~5px narrower than
+                      forwards (the long-standing behavior before v65.5's screen-uniformity tilt). */}
                   <div className="grid grid-cols-3 gap-1 mb-1">
                     <div className={`col-span-2 rounded p-0 border-2 ${colorClasses[lines.d1.color]}`}>
                       <div className="flex items-center gap-0">
@@ -6283,7 +6494,7 @@
                     </div>
                   </div>
 
-                  {/* D2 + Backup Goalie */}
+                  {/* D2 + Backup Goalie — v66.0: reverted to v64.1 structure. */}
                   <div className="grid grid-cols-3 gap-1 mb-1">
                     <div className={`col-span-2 rounded p-0 border-2 ${colorClasses[lines.d2.color]}`}>
                       <div className="flex items-center gap-0">
@@ -6304,16 +6515,40 @@
                     </div>
                   </div>
 
-                  {/* D3 row — v63.3: three layouts selected by goalieMode.
+                  {/* D3 row — v63.3/v65.4: layouts selected by goalieMode.
                       STANDARD: [LD+RD col-span-2]  + [Notes 2-cell 1/3]
                       EJECT_F:  [LD+RD col-span-2]  + [3rd Goalie 1/3]
                       EJECT_D:  [LD alone 1/3] + [Notes 2-cell 1/3] + [3rd Goalie 1/3]
-                      JSX constants factor the shared pieces so each branch stays one line. */}
+                      SEVEN_D:  full-width [LD + RD + rd2] 3-card line, ONE shared color frame
+                                (rendered OUTSIDE this grid wrapper — see the isSevenD branch above).
+                      JSX constants factor the shared pieces so each branch stays one line.
+                      v65.3: in EJECT_D the grid shifts D3 LD +14px wider and Notes -14px narrower
+                      so the solo D3 LD card (picker eats full 28px) matches the D1/D2 LD card width
+                      (picker shared across the pair, 14px per card). Same compensation as the 13F
+                      left col. STANDARD / EJECT_F keep the plain 3-equal-cols grid. */}
+                  {isSevenD ? (
+                    // v65.4: D3 as a forward-style 3-card line. Shared picker + grid-cols-3 inner
+                    // gives each D card the SAME width as a standard forward card (one card per
+                    // grid cell, one picker for the whole line). D1/D2 cards remain in their own
+                    // pair wrappers above; Notes already moved to Line 4 right (isLine4TwoSlot).
+                    <div key="d3-sevenD" className={`mb-1 rounded p-0 border-2 ${colorClasses[lines.d3.color]}`}>
+                      <div className="flex items-center gap-0">
+                        <ColorPicker value={lines.d3.color} onChange={(c) => handleLineColorChange('d3', c)} />
+                        <div className="flex-1 grid grid-cols-3 gap-1">
+                          <LineSlot line="d3" position="ld"  label="LD" showLabel={false} />
+                          <LineSlot line="d3" position="rd"  label="RD" showLabel={false} />
+                          <LineSlot line="d3" position="rd2" label="D7" showLabel={false} />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                  // v66.0: D3 row back to plain grid-cols-3 for STANDARD/EJECT_F/EJECT_D.
                   <div className="grid grid-cols-3 gap-1 mb-1">
                     {(() => {
                       const notesTwoCell = (
+                        // v65.0: each cell hides on print when empty — mirrors the Managers / Injured pattern.
                         <div className={`grid grid-cols-2 gap-2 ${!coachNotes.notesVisible ? 'notes-text-hidden' : ''}`} style={{ height: '85px' }}>
-                          <div className="border-2 rounded flex flex-col" style={{
+                          <div className={`border-2 rounded flex flex-col ${!(coachNotes.pk || '').trim() ? 'print-hide-empty' : ''}`} style={{
                             borderColor: myTeamSetup.colors.primary,
                             background: `${myTeamSetup.colors.primary}10`,
                             padding: '2px'
@@ -6345,7 +6580,7 @@
                             </div>
                           </div>
 
-                          <div className="border-2 rounded flex flex-col" style={{
+                          <div className={`border-2 rounded flex flex-col ${!(coachNotes.pp || '').trim() ? 'print-hide-empty' : ''}`} style={{
                             borderColor: myTeamSetup.colors.primary,
                             background: `${myTeamSetup.colors.primary}10`,
                             padding: '2px'
@@ -6389,6 +6624,7 @@
                         </div>
                       );
                       const d3PairFull = (
+                        // v66.0: back to col-span-2 in a standard grid-cols-3 D3 row.
                         <div className={`col-span-2 rounded p-0 border-2 ${colorClasses[lines.d3.color]}`}>
                           <div className="flex items-center gap-0">
                             <ColorPicker value={lines.d3.color} onChange={(c) => handleLineColorChange('d3', c)} />
@@ -6403,7 +6639,10 @@
                         <div className={`rounded p-0 border-2 ${colorClasses[lines.d3.color]}`}>
                           <div className="flex items-center gap-0">
                             <ColorPicker value={lines.d3.color} onChange={(c) => handleLineColorChange('d3', c)} />
-                            <div className="flex-1">
+                            {/* v65.8: minWidth: 0 keeps the flex-1 from expanding past its share.
+                                Without it the LineSlot's intrinsic min-content width (player name,
+                                jersey number) pushed the solo D3 LD card to 248 instead of 241. */}
+                            <div className="flex-1" style={{ minWidth: 0 }}>
                               <LineSlot line="d3" position="ld" label="LD" showLabel={false} />
                             </div>
                           </div>
@@ -6414,7 +6653,9 @@
                       /* STANDARD */                        return (<>{d3PairFull}{notesTwoCell}</>);
                     })()}
                   </div>
+                  )}
                 </div>
+                )}
 
                 {/* Manager and Injured Boxes */}
                 <div className="grid grid-cols-2 gap-2 mt-1">
@@ -6710,15 +6951,19 @@
                     const isMinStat = (value, minValue) => value > 0 && value === minValue;
 
                     // Goalie leader stats
-                    const gMin = goalies.length ? Math.max(...goalies.map(p => {
-                      const m = (p.goalieStats?.min || '0:00').split(':');
-                      return parseInt(m[0]) * 60 + parseInt(m[1] || 0);
-                    })) : 0;
-                    const gW   = goalies.length ? Math.max(...goalies.map(p => p.goalieStats?.w || 0)) : 0;
-                    const gGAA = goalies.length ? Math.min(...goalies.filter(p => (p.goalieStats?.gp || 0) > 0).map(p => parseFloat(p.goalieStats?.gaa ?? 99))) : 99;
-                    const gSVP = goalies.length ? Math.max(...goalies.map(p => parseFloat(p.goalieStats?.svp || '0') || 0)) : 0;
-                    const gSO  = goalies.length ? Math.max(...goalies.map(p => p.goalieStats?.so || 0)) : 0;
+                    // v64.4: leader calcs consider only goalies with MIN > 0. A goalie who hasn't
+                    // played has GAA 0.00 and SV% .000 by default, and those placeholders would
+                    // otherwise "win" the lowest-GAA highlight even though the goalie never faced
+                    // a shot. Previously only gGAA had a `gp > 0` filter (and that wasn't enough
+                    // because benched backups can carry gp > 0 with 0 minutes). Filtering on MIN
+                    // is the clean rule: no ice time, no eligibility for a stat leader badge.
                     const goalieMinToSecs = (p) => { const m = (p.goalieStats?.min || '0:00').split(':'); return parseInt(m[0]) * 60 + parseInt(m[1] || 0); };
+                    const playedGoalies = goalies.filter(p => goalieMinToSecs(p) > 0);
+                    const gMin = playedGoalies.length ? Math.max(...playedGoalies.map(goalieMinToSecs)) : 0;
+                    const gW   = playedGoalies.length ? Math.max(...playedGoalies.map(p => p.goalieStats?.w || 0)) : 0;
+                    const gGAA = playedGoalies.length ? Math.min(...playedGoalies.map(p => parseFloat(p.goalieStats?.gaa ?? 99))) : 99;
+                    const gSVP = playedGoalies.length ? Math.max(...playedGoalies.map(p => parseFloat(p.goalieStats?.svp || '0') || 0)) : 0;
+                    const gSO  = playedGoalies.length ? Math.max(...playedGoalies.map(p => p.goalieStats?.so || 0)) : 0;
                     
                     // Calculate label color - use primary if secondary is too light
                     const getColorBrightness = (hexColor) => {
@@ -6846,8 +7091,11 @@
                             </thead>
                             <tbody>
                               {goalies.map((player, idx) => {
-                                const gp = player.goalieStats?.gp || 0;
                                 const minSecs = goalieMinToSecs(player);
+                                // v64.4: a goalie with MIN 0:00 is never a leader for any stat,
+                                // regardless of gp. This guards every cell check below so a
+                                // benched backup with gp>0 but 0 minutes doesn't get highlighted.
+                                const hasPlayed = minSecs > 0;
                                 const gaaVal = parseFloat(player.goalieStats?.gaa ?? 99);
                                 const svpVal = parseFloat(player.goalieStats?.svp || '0') || 0;
                                 const wVal = player.goalieStats?.w || 0;
@@ -6857,16 +7105,16 @@
                                   <td className="border font-bold text-center" style={{ padding }}>{player.number}</td>
                                   <td className="border" style={{ padding, maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{player.firstName} {player.lastName}</td>
                                   <td className="border text-center" style={{ padding }}>{convertGradeToText(player.grade)}</td>
-                                  <td className="border text-center" style={{ padding, backgroundColor: gp > 0 && minSecs > 0 && minSecs === gMin ? '#FFFF00' : 'transparent' }}>{player.goalieStats?.min || '0:00'}</td>
-                                  <td className="border text-center" style={{ padding, backgroundColor: isMaxStat(wVal, gW) ? '#FFFF00' : 'transparent' }}>{wVal}</td>
+                                  <td className="border text-center" style={{ padding, backgroundColor: hasPlayed && minSecs === gMin ? '#FFFF00' : 'transparent' }}>{player.goalieStats?.min || '0:00'}</td>
+                                  <td className="border text-center" style={{ padding, backgroundColor: hasPlayed && isMaxStat(wVal, gW) ? '#FFFF00' : 'transparent' }}>{wVal}</td>
                                   <td className="border text-center" style={{ padding }}>{player.goalieStats?.l || 0}</td>
                                   <td className="border text-center" style={{ padding }}>{player.goalieStats?.t || 0}</td>
                                   <td className="border text-center" style={{ padding }}>{player.goalieStats?.sog || 0}</td>
                                   <td className="border text-center" style={{ padding }}>{player.goalieStats?.sv || 0}</td>
                                   <td className="border text-center" style={{ padding }}>{player.goalieStats?.ga || 0}</td>
-                                  <td className="border text-center font-bold" style={{ padding, backgroundColor: gp > 0 && gGAA < 99 && gaaVal === gGAA ? '#FFFF00' : 'transparent' }}>{player.goalieStats?.gaa?.toFixed(2) ?? '0.00'}</td>
-                                  <td className="border text-center font-bold" style={{ padding, backgroundColor: gp > 0 && svpVal > 0 && svpVal === gSVP ? '#FFFF00' : 'transparent' }}>{player.goalieStats?.svp || '.000'}</td>
-                                  <td className="border text-center" style={{ padding, backgroundColor: isMaxStat(soVal, gSO) ? '#FFFF00' : 'transparent' }}>{soVal}</td>
+                                  <td className="border text-center font-bold" style={{ padding, backgroundColor: hasPlayed && gGAA < 99 && gaaVal === gGAA ? '#FFFF00' : 'transparent' }}>{player.goalieStats?.gaa?.toFixed(2) ?? '0.00'}</td>
+                                  <td className="border text-center font-bold" style={{ padding, backgroundColor: hasPlayed && svpVal > 0 && svpVal === gSVP ? '#FFFF00' : 'transparent' }}>{player.goalieStats?.svp || '.000'}</td>
+                                  <td className="border text-center" style={{ padding, backgroundColor: hasPlayed && isMaxStat(soVal, gSO) ? '#FFFF00' : 'transparent' }}>{soVal}</td>
                                 </tr>
                                 );
                               })}
